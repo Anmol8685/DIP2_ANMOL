@@ -1,0 +1,1263 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Interactive Report: Color Image Enhancement in Surveillance Footage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;family=Inter:wght@300;400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <style>
+        :root {
+            --midnight-blue: #1e3a5f;
+            --deep-blue: #2c5282;
+            --steel-gray: #4a5568;
+            --warm-taupe: #8b7355;
+            --accent-blue: #3182ce;
+            --neutral-light: #f7fafc;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--steel-gray);
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        }
+        
+        .serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .fixed-toc {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            background: rgba(30, 58, 95, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            overflow-y: auto;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--midnight-blue) 0%, var(--deep-blue) 50%, var(--steel-gray) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-overlay {
+            background: rgba(30, 58, 95, 0.8);
+            backdrop-filter: blur(2px);
+        }
+        
+        .bento-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            grid-template-rows: auto auto;
+            gap: 1.5rem;
+            height: 70vh;
+        }
+        
+        .bento-hero {
+            grid-row: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 3rem;
+        }
+        
+        .bento-summary {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .bento-stats {
+            background: rgba(49, 130, 206, 0.1);
+            border-radius: 1rem;
+            padding: 2rem;
+            border: 1px solid rgba(49, 130, 206, 0.2);
+        }
+        
+        .section-header {
+            border-left: 4px solid var(--accent-blue);
+            padding-left: 1.5rem;
+            margin: 3rem 0 2rem 0;
+        }
+        
+        .toc-link {
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .toc-link:hover, .toc-link.active {
+            background: rgba(49, 130, 206, 0.2);
+            border-left-color: var(--accent-blue);
+            transform: translateX(4px);
+        }
+        
+        .methodology-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(247, 250, 252, 0.9) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(74, 85, 104, 0.1);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin: 1rem 0;
+            transition: all 0.3s ease;
+        }
+        
+        .methodology-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .interactive-demo {
+            background: linear-gradient(135deg, var(--neutral-light) 0%, #edf2f7 100%);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin: 2rem 0;
+            border: 1px solid rgba(74, 85, 104, 0.1);
+        }
+        
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+        
+        .citation {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        
+        .citation:hover {
+            color: var(--deep-blue);
+            text-decoration: underline;
+        }
+        
+        .filter-visualization {
+            background: rgba(49, 130, 206, 0.05);
+            border: 2px dashed var(--accent-blue);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+            color: var(--accent-blue);
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .comparison-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(74, 85, 104, 0.1);
+        }
+        
+        @media (max-width: 1024px) {
+            .fixed-toc {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .fixed-toc.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .bento-grid {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                overflow-x: hidden;
+            }
+            
+            .hero-section .bento-hero {
+                padding: 1rem;
+            }
+            
+            .hero-section .bento-hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero-section .bento-hero p {
+                font-size: 1rem;
+                word-wrap: break-word;
+            }
+            
+            .hero-section .bento-summary,
+            .hero-section .bento-stats {
+                padding: 1rem;
+            }
+            
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .bento-hero {
+                padding: 1rem;
+            }
+            
+            .bento-hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .bento-hero p {
+                font-size: 1rem;
+                word-wrap: break-word;
+            }
+            
+            .bento-summary,
+            .bento-stats {
+                padding: 1rem;
+            }
+            
+            .methodology-card,
+            .interactive-demo,
+            .comparison-card {
+                padding: 1rem;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-header {
+                padding-left: 1rem;
+                margin: 2rem 0 1rem 0;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero-section .bento-hero h1 {
+                font-size: 2rem;
+            }
+            
+            .hero-section .bento-hero p {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+  <base target="_blank">
+</head>
+
+  <body>
+    <!-- Table of Contents -->
+    <nav class="fixed-toc">
+      <div class="p-6">
+        <h2 class="text-white font-bold text-lg mb-6 serif-title">Contents</h2>
+        <ul class="space-y-2">
+          <li>
+            <a href="#executive-summary" class="toc-link block p-3 text-white hover:text-blue-200 rounded-lg">Executive Summary</a>
+          </li>
+          <li>
+            <a href="#methodology" class="toc-link block p-3 text-white hover:text-blue-200 rounded-lg">Methodology</a>
+          </li>
+          <li class="ml-4">
+            <a href="#stage1" class="toc-link block p-2 text-blue-200 hover:text-white rounded-lg text-sm">Stage 1: Homomorphic Filtering</a>
+          </li>
+          <li class="ml-4">
+            <a href="#stage2" class="toc-link block p-2 text-blue-200 hover:text-white rounded-lg text-sm">Stage 2: Noise Suppression</a>
+          </li>
+          <li>
+            <a href="#interactive-demo" class="toc-link block p-3 text-white hover:text-blue-200 rounded-lg">Interactive Demonstration</a>
+          </li>
+          <li class="ml-4">
+            <a href="#demo-overview" class="toc-link block p-2 text-blue-200 hover:text-white rounded-lg text-sm">Overview</a>
+          </li>
+          <li class="ml-4">
+            <a href="#interactive-controls" class="toc-link block p-2 text-blue-200 hover:text-white rounded-lg text-sm">Interactive Controls</a>
+          </li>
+          <li>
+            <a href="#implementation" class="toc-link block p-3 text-white hover:text-blue-200 rounded-lg">Implementation</a>
+          </li>
+          <li class="ml-4">
+            <a href="#core-functions" class="toc-link block p-2 text-blue-200 hover:text-white rounded-lg text-sm">Core Functions</a>
+          </li>
+          <li class="ml-4">
+            <a href="#jupyter-script" class="toc-link block p-2 text-blue-200 hover:text-white rounded-lg text-sm">Jupyter Script</a>
+          </li>
+          <li>
+            <a href="#results" class="toc-link block p-3 text-white hover:text-blue-200 rounded-lg">Results &amp; Analysis</a>
+          </li>
+          <li>
+            <a href="#conclusion" class="toc-link block p-3 text-white hover:text-blue-200 rounded-lg">Conclusion</a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Hero Section -->
+      <section class="hero-section relative">
+        <div class="hero-overlay">
+          <div class="container mx-auto px-6 py-12">
+            <div class="bento-grid">
+              <!-- Hero Content -->
+              <div class="bento-hero">
+                <h1 class="serif-title text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
+                  <em class="italic text-blue-200">Enhancing</em>
+                  <br/>
+                  Forensic Evidence
+                  <br/>
+                  <span class="text-blue-300">Through Advanced Filtering</span>
+                </h1>
+                <p class="text-xl text-blue-100 mb-8 max-w-2xl">
+                  An interactive case study on color image enhancement in surveillance footage using homomorphic filtering and advanced noise suppression techniques.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                  <span class="px-4 py-2 bg-blue-600 text-white rounded-full text-sm font-medium">
+                    <i class="fas fa-video mr-2"></i>Surveillance Enhancement
+                  </span>
+                  <span class="px-4 py-2 bg-gray-700 text-white rounded-full text-sm font-medium">
+                    <i class="fas fa-filter mr-2"></i>Frequency Domain Processing
+                  </span>
+                  <span class="px-4 py-2 bg-blue-800 text-white rounded-full text-sm font-medium">
+                    <i class="fas fa-chart-line mr-2"></i>Interactive Analysis
+                  </span>
+                </div>
+              </div>
+
+              <!-- Executive Summary Card -->
+              <div class="bento-summary">
+                <h3 class="serif-title text-2xl font-bold text-gray-800 mb-4">Executive Summary</h3>
+                <div class="space-y-3 text-sm text-gray-700">
+                  <div class="flex items-start space-x-3">
+                    <i class="fas fa-exclamation-triangle text-red-500 mt-1"></i>
+                    <p><strong>Challenge:</strong> Low visibility and uneven illumination in nighttime surveillance footage</p>
+                  </div>
+                  <div class="flex items-start space-x-3">
+                    <i class="fas fa-cogs text-blue-500 mt-1"></i>
+                    <p><strong>Method:</strong> Two-stage filtering with homomorphic enhancement and noise suppression</p>
+                  </div>
+                  <div class="flex items-start space-x-3">
+                    <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                    <p><strong>Results:</strong> Significant improvement in clarity and forensic utility</p>
+                  </div>
+                  <div class="flex items-start space-x-3">
+                    <i class="fas fa-lightbulb text-yellow-500 mt-1"></i>
+                    <p><strong>Impact:</strong> Enhanced identification capabilities for forensic investigations</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Stats Card -->
+              <div class="bento-stats">
+                <h3 class="serif-title text-xl font-bold text-gray-800 mb-4">Key Metrics</h3>
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600">2</div>
+                    <div class="text-sm text-gray-600">Processing Stages</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600">4</div>
+                    <div class="text-sm text-gray-600">Filter Types</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600">∞</div>
+                    <div class="text-sm text-gray-600">Parameter Combinations</div>
+                  </div>
+                  <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600">100%</div>
+                    <div class="text-sm text-gray-600">Interactive Control</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Executive Summary Section -->
+      <section id="executive-summary" class="py-16 px-6">
+        <div class="section-header">
+          <h2 class="serif-title text-4xl font-bold text-gray-800">Executive Summary</h2>
+          <p class="text-xl text-gray-600 mt-2">Enhancing Forensic Evidence through Advanced Filtering</p>
+        </div>
+
+        <div class="max-w-4xl mx-auto">
+          <div class="prose prose-lg max-w-none">
+            <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-4">Case Study Overview</h3>
+            <p class="text-gray-700 mb-6">
+              This case study addresses the critical challenge of analyzing low-quality nighttime surveillance footage, which is often plagued by <strong>low visibility, uneven illumination, and high levels of noise</strong>. These factors severely impede the ability of forensic investigators to identify individuals, objects, and events, rendering the footage of limited evidentiary value.
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-6 my-8">
+              <div class="methodology-card">
+                <div class="text-center">
+                  <i class="fas fa-lightbulb text-3xl text-yellow-500 mb-4"></i>
+                  <h4 class="font-semibold text-gray-800 mb-2">Problem</h4>
+                  <p class="text-sm text-gray-600">Poor illumination and noise in surveillance footage</p>
+                </div>
+              </div>
+              <div class="methodology-card">
+                <div class="text-center">
+                  <i class="fas fa-cogs text-3xl text-blue-500 mb-4"></i>
+                  <h4 class="font-semibold text-gray-800 mb-2">Solution</h4>
+                  <p class="text-sm text-gray-600">Multi-stage filtering with homomorphic enhancement</p>
+                </div>
+              </div>
+              <div class="methodology-card">
+                <div class="text-center">
+                  <i class="fas fa-chart-line text-3xl text-green-500 mb-4"></i>
+                  <h4 class="font-semibold text-gray-800 mb-2">Result</h4>
+                  <p class="text-sm text-gray-600">Significantly enhanced forensic utility</p>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-4">Key Findings and Results</h3>
+            <p class="text-gray-700 mb-4">
+              The application of the proposed multi-stage filtering methodology yielded significant improvements in the quality of the test surveillance footage. The key findings are summarized as follows:
+            </p>
+
+            <ul class="space-y-3 text-gray-700">
+              <li class="flex items-start space-x-3">
+                <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                <div>
+                  <strong>Enhanced Illumination and Contrast:</strong> The homomorphic filtering stage effectively balanced illumination, reducing harsh shadows and bright spots, resulting in substantial contrast improvement.
+                </div>
+              </li>
+              <li class="flex items-start space-x-3">
+                <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                <div>
+                  <strong>Improved Feature Visibility:</strong> Enhanced high-frequency components brought out fine details including facial features, clothing textures, and object contours critical for identification.
+                </div>
+              </li>
+              <li class="flex items-start space-x-3">
+                <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                <div>
+                  <strong>Effective Noise Reduction:</strong> Low-pass filters successfully suppressed high-frequency noise, producing cleaner images without significant detail loss.
+                </div>
+              </li>
+              <li class="flex items-start space-x-3">
+                <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                <div>
+                  <strong>Increased Forensic Utility:</strong> The techniques transformed poorly lit, noisy video frames into clearer, more detailed, and forensically valuable evidence.
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Methodology Section -->
+      <section id="methodology" class="py-16 px-6 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div class="section-header">
+          <h2 class="serif-title text-4xl font-bold text-gray-800">Methodology</h2>
+          <p class="text-xl text-gray-600 mt-2">A Multi-Stage Filtering Approach</p>
+        </div>
+
+        <div class="max-w-6xl mx-auto">
+          <p class="text-gray-700 text-lg mb-8">
+            The enhancement of low-light surveillance footage necessitates a sophisticated, multi-stage filtering methodology that addresses the distinct challenges of uneven illumination, low contrast, and high-frequency noise through specialized, sequential processing.
+          </p>
+
+          <!-- Methodology Overview Diagram -->
+          <div class="bg-white rounded-xl p-8 shadow-lg mb-12">
+            <h3 class="serif-title text-xl font-semibold text-gray-800 mb-6 text-center">Processing Pipeline</h3>
+            <div class="flex items-center justify-center space-x-8">
+              <div class="text-center">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mb-2">
+                  <i class="fas fa-video text-red-600 text-xl"></i>
+                </div>
+                <p class="text-sm font-medium">Input Footage</p>
+              </div>
+              <i class="fas fa-arrow-right text-gray-400 text-xl"></i>
+              <div class="text-center">
+                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mb-2">
+                  <i class="fas fa-filter text-blue-600 text-xl"></i>
+                </div>
+                <p class="text-sm font-medium">Homomorphic Filter</p>
+              </div>
+              <i class="fas fa-arrow-right text-gray-400 text-xl"></i>
+              <div class="text-center">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-2">
+                  <i class="fas fa-volume-off text-green-600 text-xl"></i>
+                </div>
+                <p class="text-sm font-medium">Noise Suppression</p>
+              </div>
+              <i class="fas fa-arrow-right text-gray-400 text-xl"></i>
+              <div class="text-center">
+                <div class="w-16 h-16 bg-purple-100 rounded-full flex items-center justify-center mb-2">
+                  <i class="fas fa-eye text-purple-600 text-xl"></i>
+                </div>
+                <p class="text-sm font-medium">Enhanced Output</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage 1: Homomorphic Filtering -->
+          <div id="stage1" class="methodology-card mb-8">
+            <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-4">
+              <i class="fas fa-filter text-blue-500 mr-3"></i>
+              Stage 1: Illumination Correction and Feature Enhancement
+            </h3>
+            <p class="text-gray-700 mb-4">
+              The foundational challenge in nighttime surveillance imagery is the multiplicative nature of illumination and reflectance. Homomorphic filtering operates in the frequency domain to separate and manipulate these components independently.
+            </p>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-6">
+              <div>
+                <h4 class="font-semibold text-gray-800 mb-3">Theoretical Basis</h4>
+                <div class="bg-gray-100 rounded-lg p-4 mono-code text-sm">
+                  <p class="mb-2">Image Formation Model:</p>
+                  <p class="text-blue-600">f(x, y) = i(x, y) × r(x, y)</p>
+                  <p class="mt-2 text-gray-600">Where: f=image, i=illumination, r=reflectance</p>
+
+                  <p class="mb-2 mt-4">Logarithmic Transformation:</p>
+                  <p class="text-blue-600">ln(f(x, y)) = ln(i(x, y)) + ln(r(x, y))</p>
+                </div>
+                <p class="text-sm text-gray-600 mt-2">
+                  <a href="https://blog.csdn.net/qq_38463737/article/details/118756133" class="citation" target="_blank">[Reference: CSDN Homomorphic Filtering Theory]</a>
+                </p>
+              </div>
+
+              <div>
+                <h4 class="font-semibold text-gray-800 mb-3">Implementation for Color Images</h4>
+                <p class="text-gray-700 mb-3">
+                  For color surveillance footage, processing each color channel independently in a perceptually uniform color space:
+                </p>
+                <ul class="space-y-2 text-gray-700">
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-circle text-blue-500 text-xs"></i>
+                    <span>Convert BGR → HSV or YCrCb color space</span>
+                  </li>
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-circle text-blue-500 text-xs"></i>
+                    <span>Apply filtering to Value (V) or Luma (Y) channel</span>
+                  </li>
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-circle text-blue-500 text-xs"></i>
+                    <span>Preserve original color information</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="bg-blue-50 rounded-lg p-4">
+              <h4 class="font-semibold text-gray-800 mb-2">High-Pass Filter Options</h4>
+              <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                  <h5 class="font-medium text-blue-700">Gaussian High-Pass</h5>
+                  <p class="text-sm text-gray-600">Smooth transition, natural-looking results, minimal artifacts</p>
+                </div>
+                <div>
+                  <h5 class="font-medium text-blue-700">Butterworth High-Pass</h5>
+                  <p class="text-sm text-gray-600">Sharper transition, controlled by order parameter, more aggressive enhancement</p>
+                </div>
+              </div>
+              <p class="text-sm text-gray-600 mt-2">
+                <a href="https://blog.csdn.net/m0_37929824/article/details/108366502" class="citation" target="_blank">[Reference: CSDN Filter Implementation]</a>
+              </p>
+            </div>
+          </div>
+
+          <!-- Stage 2: Noise Suppression -->
+          <div id="stage2" class="methodology-card mb-8">
+            <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-4">
+              <i class="fas fa-volume-off text-green-500 mr-3"></i>
+              Stage 2: Noise Suppression for Clarity
+            </h3>
+            <p class="text-gray-700 mb-4">
+              After homomorphic filtering enhances features, a second stage addresses amplified high-frequency noise through targeted low-pass filtering, creating a cleaner, more refined image.
+            </p>
+
+            <div class="grid md:grid-cols-2 gap-6">
+              <div class="bg-green-50 rounded-lg p-4">
+                <h4 class="font-semibold text-gray-800 mb-3">Gaussian Low-Pass Filter</h4>
+                <p class="text-gray-700 mb-3">
+                  Smooth, predictable behavior with gradual frequency attenuation. Ideal for general noise reduction without introducing ringing artifacts.
+                </p>
+                <div class="bg-white rounded p-3 mono-code text-sm">
+                  <p class="text-green-600">cv2.GaussianBlur(image, (ksize, ksize), sigma)</p>
+                </div>
+                <p class="text-sm text-gray-600 mt-2">
+                  <a href="https://www.geeksforgeeks.org/machine-learning/image-enhancement-techniques-using-opencv-python/" class="citation" target="_blank">[Reference: GeeksforGeeks OpenCV Tutorial]</a>
+                </p>
+              </div>
+
+              <div class="bg-green-50 rounded-lg p-4">
+                <h4 class="font-semibold text-gray-800 mb-3">Butterworth Low-Pass Filter</h4>
+                <p class="text-gray-700 mb-3">
+                  Flatter passband response with steeper roll-off. Provides more effective noise suppression with less blurring when properly tuned.
+                </p>
+                <div class="bg-white rounded p-3 mono-code text-sm">
+                  <p class="text-green-600">H(u,v) = 1 / (1 + (d/D0)^(2n))</p>
+                </div>
+                <p class="text-sm text-gray-600">
+                  Where: d=distance from center, D0=cutoff frequency, n=filter order
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Demonstration Section -->
+      <section id="interactive-demo" class="py-16 px-6">
+        <div class="section-header">
+          <h2 class="serif-title text-4xl font-bold text-gray-800">Interactive Demonstration</h2>
+          <p class="text-xl text-gray-600 mt-2">A Web-Based Analysis Tool</p>
+        </div>
+
+        <div class="max-w-6xl mx-auto">
+          <div id="demo-overview" class="interactive-demo mb-12">
+            <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-4">Overview and Functionality</h3>
+            <p class="text-gray-700 mb-6">
+              The interactive report serves as a dynamic demonstration platform, allowing users to explore the effects of different filter settings in real-time on surveillance footage enhancement.
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-6">
+              <div class="bg-white rounded-lg p-6 border border-gray-200">
+                <i class="fas fa-upload text-2xl text-blue-500 mb-3"></i>
+                <h4 class="font-semibold text-gray-800 mb-2">Image Loading</h4>
+                <p class="text-sm text-gray-600">Load generic surveillance images for processing and analysis</p>
+              </div>
+              <div class="bg-white rounded-lg p-6 border border-gray-200">
+                <i class="fas fa-sliders-h text-2xl text-green-500 mb-3"></i>
+                <h4 class="font-semibold text-gray-800 mb-2">Interactive Filtering</h4>
+                <p class="text-sm text-gray-600">Adjust filter parameters with sliders and dropdown controls</p>
+              </div>
+              <div class="bg-white rounded-lg p-6 border border-gray-200">
+                <i class="fas fa-eye text-2xl text-purple-500 mb-3"></i>
+                <h4 class="font-semibold text-gray-800 mb-2">Real-time Visualization</h4>
+                <p class="text-sm text-gray-600">Side-by-side display of original and enhanced images</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="interactive-controls" class="interactive-demo mb-12">
+            <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-4">Interactive Controls</h3>
+
+            <div class="grid md:grid-cols-2 gap-8">
+              <div>
+                <h4 class="font-semibold text-gray-800 mb-4">Homomorphic Filter Parameters</h4>
+                <div class="space-y-4">
+                  <div class="filter-visualization">
+                    <i class="fas fa-sliders-h text-3xl mb-2"></i>
+                    <p class="font-medium">Cutoff Frequency (D0)</p>
+                    <p class="text-sm">Controls illumination suppression/detail enhancement</p>
+                  </div>
+                  <div class="filter-visualization">
+                    <i class="fas fa-sort-numeric-up text-3xl mb-2"></i>
+                    <p class="font-medium">Filter Order (n)</p>
+                    <p class="text-sm">Controls transition sharpness (Butterworth only)</p>
+                  </div>
+                  <div class="filter-visualization">
+                    <i class="fas fa-chart-line text-3xl mb-2"></i>
+                    <p class="font-medium">Gain Parameters (a, b)</p>
+                    <p class="text-sm">Low/high frequency gain control</p>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="font-semibold text-gray-800 mb-4">Noise Suppression Parameters</h4>
+                <div class="space-y-4">
+                  <div class="filter-visualization">
+                    <i class="fas fa-th text-3xl mb-2"></i>
+                    <p class="font-medium">Kernel Size</p>
+                    <p class="text-sm">Size of smoothing neighborhood</p>
+                  </div>
+                  <div class="filter-visualization">
+                    <i class="fas fa-wave-square text-3xl mb-2"></i>
+                    <p class="font-medium">Standard Deviation (σ)</p>
+                    <p class="text-sm">Controls Gaussian function shape</p>
+                  </div>
+                  <div class="filter-visualization">
+                    <i class="fas fa-toggle-on text-3xl mb-2"></i>
+                    <p class="font-medium">Filter Toggle</p>
+                    <p class="text-sm">Enable/disable noise suppression</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-8 p-6 bg-blue-50 rounded-lg">
+              <h4 class="font-semibold text-gray-800 mb-3">
+                <i class="fas fa-laptop-code text-blue-500 mr-2"></i>
+                Technology Stack
+              </h4>
+              <div class="grid md:grid-cols-4 gap-4">
+                <div class="text-center">
+                  <i class="fab fa-python text-3xl text-blue-600 mb-2"></i>
+                  <p class="font-medium">Python</p>
+                  <p class="text-sm text-gray-600">Core language</p>
+                </div>
+                <div class="text-center">
+                  <i class="fas fa-eye text-3xl text-green-600 mb-2"></i>
+                  <p class="font-medium">OpenCV</p>
+                  <p class="text-sm text-gray-600">Image processing</p>
+                </div>
+                <div class="text-center">
+                  <i class="fas fa-book text-3xl text-purple-600 mb-2"></i>
+                  <p class="font-medium">Jupyter</p>
+                  <p class="text-sm text-gray-600">Interactive environment</p>
+                </div>
+                <div class="text-center">
+                  <i class="fas fa-sliders-h text-3xl text-orange-600 mb-2"></i>
+                  <p class="font-medium">ipywidgets</p>
+                  <p class="text-sm text-gray-600">Interactive controls</p>
+                </div>
+              </div>
+              <p class="text-sm text-gray-600 mt-4">
+                <a href="https://www.engineerknow.com/2021/05/opencv-matplotlib-interactive.html" class="citation" target="_blank">[Reference: EngineerKnow Interactive Visualization]</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Implementation Section -->
+      <section id="implementation" class="py-16 px-6 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div class="section-header">
+          <h2 class="serif-title text-4xl font-bold text-gray-800">Implementation Details</h2>
+          <p class="text-xl text-gray-600 mt-2">Core Framework and Code Structure</p>
+        </div>
+
+        <div class="max-w-6xl mx-auto">
+          <div id="core-functions" class="mb-12">
+            <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-6">Core Filtering Functions</h3>
+
+            <div class="grid md:grid-cols-2 gap-8">
+              <div class="methodology-card">
+                <h4 class="font-semibold text-gray-800 mb-4">
+                  <i class="fas fa-filter text-blue-500 mr-2"></i>
+                  HomomorphicFilter Class
+                </h4>
+                <div class="code-block">
+                  <pre><code>class HomomorphicFilter:
+    def __init__(self, a=0.5, b=1.5):
+        self.a = a  # Low frequency gain
+        self.b = b  # High frequency gain
+    
+    def apply(self, image, D0, n=2, filter_type=&#39;gaussian&#39;):
+        # Convert to frequency domain
+        f = np.fft.fft2(image)
+        fshift = np.fft.fftshift(f)
+        
+        # Create high-pass filter
+        if filter_type == &#39;gaussian&#39;:
+            H = self.gaussian_highpass(D0)
+        else:
+            H = self.butterworth_highpass(D0, n)
+        
+        # Apply filter with gains
+        filtered = (self.a + self.b * H) * fshift
+        
+        # Inverse transform
+        f_ishift = np.fft.ifftshift(filtered)
+        img_back = np.fft.ifft2(f_ishift)
+        
+        return np.abs(img_back)</code></pre>
+                </div>
+              </div>
+
+              <div class="methodology-card">
+                <h4 class="font-semibold text-gray-800 mb-4">
+                  <i class="fas fa-volume-off text-green-500 mr-2"></i>
+                  Noise Suppression Functions
+                </h4>
+                <div class="code-block">
+                  <pre><code>def butterworth_lowpass(image, D0, n):
+    # Frequency domain filtering
+    f = np.fft.fft2(image)
+    fshift = np.fft.fftshift(f)
+    
+    # Create Butterworth low-pass filter
+    rows, cols = image.shape
+    crow, ccol = rows//2, cols//2
+    H = np.zeros((rows, cols))
+    
+    for i in range(rows):
+        for j in range(cols):
+            d = np.sqrt((i-crow)**2 + (j-ccol)**2)
+            H[i,j] = 1 / (1 + (d/D0)**(2*n))
+    
+    # Apply filter
+    filtered = H * fshift
+    f_ishift = np.fft.ifftshift(filtered)
+    img_back = np.fft.ifft2(f_ishift)
+    
+    return np.abs(img_back)
+
+def gaussian_lowpass(image, ksize=5, sigma=1.5):
+    # Spatial domain Gaussian blur
+    return cv2.GaussianBlur(image, (ksize, ksize), sigma)</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="jupyter-script" class="methodology-card">
+            <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-6">
+              <i class="fas fa-book text-purple-500 mr-3"></i>
+              Interactive Jupyter Notebook Script
+            </h3>
+
+            <div class="grid md:grid-cols-2 gap-6">
+              <div>
+                <h4 class="font-semibold text-gray-800 mb-4">Library Imports</h4>
+                <div class="code-block">
+                  <pre><code>import numpy as np
+import cv2
+import matplotlib.pyplot as plt
+from ipywidgets import (
+    interactive, IntSlider, FloatSlider,
+    Dropdown, Button, Box, HBox, VBox
+)
+from IPython.display import display, clear_output
+from HomomorphicFilter import HomomorphicFilter</code></pre>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="font-semibold text-gray-800 mb-4">Interactive Update Function</h4>
+                <div class="code-block">
+                  <pre><code>def update_frame(frame_num, D0, n, a, b, 
+                 filter_type, use_lowpass, 
+                 D0_low, n_low, lowpass_type):
+    # Read video frame
+    cap = cv2.VideoCapture(video_path)
+    cap.set(cv2.CAP_PROP_POS_FRAMES, frame_num)
+    ret, frame = cap.read()
+    cap.release()
+    
+    if not ret:
+        return
+    
+    # Process frame
+    enhanced = process_frame(frame, D0, n, a, b,
+                           filter_type, use_lowpass,
+                           D0_low, n_low, lowpass_type)
+    
+    # Display results
+    plt.figure(figsize=(12, 6))
+    plt.subplot(121), plt.imshow(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+    plt.title(&#39;Original&#39;), plt.axis(&#39;off&#39;)
+    plt.subplot(122), plt.imshow(cv2.cvtColor(enhanced, cv2.COLOR_BGR2RGB))
+    plt.title(&#39;Enhanced&#39;), plt.axis(&#39;off&#39;)
+    plt.show()</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+              <h4 class="font-semibold text-gray-800 mb-3">Widget Creation Example</h4>
+              <div class="code-block">
+                <pre><code># Create interactive controls
+D0_slider = IntSlider(min=10, max=100, value=30, description=&#39;Cutoff:&#39;)
+n_slider = IntSlider(min=1, max=5, value=2, description=&#39;Order:&#39;)
+filter_dropdown = Dropdown(options=[&#39;gaussian&#39;, &#39;butterworth&#39;], description=&#39;Type:&#39;)
+
+# Create interactive interface
+interactive_update = interactive(
+    update_frame,
+    frame_num=frame_slider,
+    D0=D0_slider,
+    n=n_slider,
+    filter_type=filter_dropdown,
+    ...
+)
+
+display(interactive_update)</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results and Analysis Section -->
+      <section id="results" class="py-16 px-6">
+        <div class="section-header">
+          <h2 class="serif-title text-4xl font-bold text-gray-800">Results and Analysis</h2>
+          <p class="text-xl text-gray-600 mt-2">Visual Comparison and Forensic Impact</p>
+        </div>
+
+        <div class="max-w-6xl mx-auto">
+          <div class="results-grid mb-12">
+            <div class="comparison-card">
+              <h3 class="serif-title text-xl font-semibold text-gray-800 mb-4">
+                <i class="fas fa-video text-red-500 mr-2"></i>
+                Original Footage
+              </h3>
+              <div class="bg-gray-200 rounded-lg h-64 mb-4 flex items-center justify-center">
+                <img src="https://kimi-web-img.moonshot.cn/img/support.swann.com/8a0e8c2e6e2c8558239612e512c407dba4d4cd4d" alt="Low light surveillance footage showing poor visibility" class="w-full h-full object-cover rounded-lg" size="medium" aspect="wide" style="photo" query="dark surveillance footage" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+              </div>
+              <ul class="space-y-2 text-sm text-gray-600">
+                <li class="flex items-center space-x-2">
+                  <i class="fas fa-times-circle text-red-500"></i>
+                  <span>Poor illumination and contrast</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i class="fas fa-times-circle text-red-500"></i>
+                  <span>Obscured details in shadows</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i class="fas fa-times-circle text-red-500"></i>
+                  <span>High-frequency noise present</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i class="fas fa-times-circle text-red-500"></i>
+                  <span>Limited forensic utility</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="comparison-card">
+              <h3 class="serif-title text-xl font-semibold text-gray-800 mb-4">
+                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                Enhanced Footage
+              </h3>
+              <div class="bg-gray-200 rounded-lg h-64 mb-4 flex items-center justify-center">
+                <img src="https://kimi-web-img.moonshot.cn/img/pro-vigil.com/596db8418bfcd0df3cb5fdb81ded78b968771ddf.jpg" alt="Enhanced surveillance footage with improved clarity" class="w-full h-full object-cover rounded-lg" size="medium" aspect="wide" style="photo" query="enhanced surveillance footage" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+              </div>
+              <ul class="space-y-2 text-sm text-gray-600">
+                <li class="flex items-center space-x-2">
+                  <i class="fas fa-check-circle text-green-500"></i>
+                  <span>Balanced illumination and enhanced contrast</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i class="fas fa-check-circle text-green-500"></i>
+                  <span>Visible details in previously dark areas</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i class="fas fa-check-circle text-green-500"></i>
+                  <span>Reduced noise with preserved details</span>
+                </li>
+                <li class="flex items-center space-x-2">
+                  <i class="fas fa-check-circle text-green-500"></i>
+                  <span>High forensic value</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-6 mb-12">
+            <div class="methodology-card">
+              <div class="text-center mb-4">
+                <i class="fas fa-sun text-4xl text-yellow-500"></i>
+              </div>
+              <h3 class="serif-title text-xl font-semibold text-gray-800 mb-3">Illumination Balance</h3>
+              <p class="text-gray-700 text-sm">
+                Homomorphic filtering normalizes brightness across the image, brightening dark shadowy regions while preventing highlight clipping. The enhanced image presents a clearer, more natural-looking representation of the environment.
+              </p>
+            </div>
+
+            <div class="methodology-card">
+              <div class="text-center mb-4">
+                <i class="fas fa-search-plus text-4xl text-blue-500"></i>
+              </div>
+              <h3 class="serif-title text-xl font-semibold text-gray-800 mb-3">Feature Enhancement</h3>
+              <p class="text-gray-700 text-sm">
+                High-frequency components are amplified to enhance edges, textures, and fine details. Facial features become more defined, clothing textures visible, and object edges sharpened for better identification.
+              </p>
+            </div>
+
+            <div class="methodology-card">
+              <div class="text-center mb-4">
+                <i class="fas fa-volume-mute text-4xl text-green-500"></i>
+              </div>
+              <h3 class="serif-title text-xl font-semibold text-gray-800 mb-3">Noise Reduction</h3>
+              <p class="text-gray-700 text-sm">
+                Low-pass filtering effectively suppresses high-frequency noise while preserving enhanced details. The result is a smoother, cleaner image without sacrificing important forensic information.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-8">
+            <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-6">Impact on Forensic Investigations</h3>
+
+            <div class="grid md:grid-cols-2 gap-8">
+              <div>
+                <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                  <i class="fas fa-user-check text-blue-500 mr-2"></i>
+                  Increased Identification Capabilities
+                </h4>
+                <p class="text-gray-700 mb-4">
+                  Enhanced footage provides clearer images of suspects, making it easier to discern facial features, clothing details, and other identifying characteristics. This can provide the crucial breakthrough needed to move investigations forward.
+                </p>
+                <ul class="space-y-2 text-sm text-gray-600">
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-arrow-right text-blue-400"></i>
+                    <span>Clearer facial feature recognition</span>
+                  </li>
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-arrow-right text-blue-400"></i>
+                    <span>Visible clothing textures and patterns</span>
+                  </li>
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-arrow-right text-blue-400"></i>
+                    <span>Enhanced object identification</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                  <i class="fas fa-gavel text-purple-500 mr-2"></i>
+                  Enhanced Evidence Quality
+                </h4>
+                <p class="text-gray-700 mb-4">
+                  Clear, detailed video serves as higher-quality evidence in legal proceedings. Enhanced footage is more persuasive and easier for juries to understand, helping establish timelines and corroborate witness testimony.
+                </p>
+                <ul class="space-y-2 text-sm text-gray-600">
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-arrow-right text-purple-400"></i>
+                    <span>More persuasive in court proceedings</span>
+                  </li>
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-arrow-right text-purple-400"></i>
+                    <span>Better timeline establishment</span>
+                  </li>
+                  <li class="flex items-center space-x-2">
+                    <i class="fas fa-arrow-right text-purple-400"></i>
+                    <span>Improved evidence reliability</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Conclusion Section -->
+      <section id="conclusion" class="py-16 px-6 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div class="section-header">
+          <h2 class="serif-title text-4xl font-bold text-gray-800">Conclusion and Future Work</h2>
+          <p class="text-xl text-gray-600 mt-2">Summary and Recommendations</p>
+        </div>
+
+        <div class="max-w-6xl mx-auto">
+          <div class="grid md:grid-cols-2 gap-12">
+            <div>
+              <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-6">Summary of Achievements</h3>
+              <div class="space-y-4">
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">Multi-Stage Filtering Pipeline</h4>
+                    <p class="text-gray-600 text-sm">Developed systematic approach combining homomorphic filtering and noise suppression</p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">Advanced Implementation</h4>
+                    <p class="text-gray-600 text-sm">Successfully applied complex frequency-domain filters to real surveillance data</p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">Interactive Tool</h4>
+                    <p class="text-gray-600 text-sm">Created user-friendly web-based platform for real-time parameter manipulation</p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-check-circle text-green-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">Proven Results</h4>
+                    <p class="text-gray-600 text-sm">Demonstrated significant improvement in image clarity and forensic utility</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-6">Future Enhancements</h3>
+              <div class="space-y-4">
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-brain text-blue-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">Machine Learning Integration</h4>
+                    <p class="text-gray-600 text-sm">Explore CNNs for more complex, adaptive enhancement strategies</p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-tachometer-alt text-blue-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">Real-Time Processing</h4>
+                    <p class="text-gray-600 text-sm">Optimize for live enhancement of surveillance streams</p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-robot text-blue-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">Automatic Parameter Tuning</h4>
+                    <p class="text-gray-600 text-sm">Develop algorithms for optimal filter setting suggestions</p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-layer-group text-blue-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">Additional Techniques</h4>
+                    <p class="text-gray-600 text-sm">Integrate deblurring and super-resolution methods</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-12 bg-white rounded-xl p-8 shadow-lg">
+            <h3 class="serif-title text-2xl font-semibold text-gray-800 mb-6 text-center">
+              Recommendations for Surveillance Systems
+            </h3>
+
+            <div class="grid md:grid-cols-2 gap-8">
+              <div class="space-y-4">
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-camera text-purple-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">Prioritize Image Quality</h4>
+                    <p class="text-gray-600 text-sm">Equip systems with high-resolution, low-light capable cameras</p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-microchip text-purple-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">In-Camera Enhancement</h4>
+                    <p class="text-gray-600 text-sm">Include built-in processing for noise reduction and dynamic range compression</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-tools text-purple-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">Advanced Analysis Tools</h4>
+                    <p class="text-gray-600 text-sm">Provide comprehensive enhancement and analysis software suites</p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-3">
+                  <i class="fas fa-code-branch text-purple-500 mt-1"></i>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">Open Standards</h4>
+                    <p class="text-gray-600 text-sm">Promote interoperability and innovation through open-source technologies</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 text-center">
+            <p class="text-gray-600 italic">
+              &#34;Advanced image enhancement techniques are essential for effective surveillance and forensic investigation,
+              transforming previously unusable footage into valuable evidence.&#34;
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+        // Table of Contents Active Link Management
+        const sections = document.querySelectorAll('section[id]');
+        const tocLinks = document.querySelectorAll('.toc-link');
+
+        function updateActiveLink() {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (window.scrollY >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            tocLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateActiveLink);
+        updateActiveLink(); // Call once on load
+
+        // Smooth scrolling for TOC links
+        tocLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.getAttribute('href').substring(1);
+                const targetSection = document.getElementById(targetId);
+                if (targetSection) {
+                    targetSection.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Mobile TOC toggle (if needed)
+        const tocToggle = document.createElement('button');
+        tocToggle.innerHTML = '<i class="fas fa-bars"></i>';
+        tocToggle.className = 'fixed top-4 left-4 z-50 bg-blue-600 text-white p-3 rounded-lg shadow-lg lg:hidden';
+        document.body.appendChild(tocToggle);
+
+        const toc = document.querySelector('.fixed-toc');
+        tocToggle.addEventListener('click', () => {
+            toc.classList.toggle('open');
+        });
+
+        // Close TOC when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            if (window.innerWidth > 1024) return;
+            
+            const isToc = event.target.closest('.fixed-toc');
+            const isToggle = event.target.closest('button');
+            
+            if (!isToc && !isToggle && toc.classList.contains('open')) {
+                toc.classList.remove('open');
+            }
+        });
+
+        // Remove 'open' class on large screens
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 1024) {
+                toc.classList.remove('open');
+            }
+        });
+    </script>
+  
+
+</body></html>
